@@ -26,9 +26,9 @@ public class OrderApplicationService implements OrderUseCase {
     private final OrderPort orderPort;
 
     @Override
-    public JsonNode listOrders(Integer limit, Integer beforeId) {
+    public JsonNode listOrders(Integer limit, Integer beforeId, String orderType) {
         CallerContext caller = CallerContextHolder.current();
-        return orderPort.listOrders(caller, boundedLimit(limit), beforeId);
+        return orderPort.listOrders(caller, boundedLimit(limit), beforeId, orderTypeOrNull(orderType));
     }
 
     @Override
@@ -58,7 +58,8 @@ public class OrderApplicationService implements OrderUseCase {
     }
 
     @Override
-    public JsonNode report(String reportType, String start, String end, List<Integer> storeIds, Integer limit) {
+    public JsonNode report(String reportType, String start, String end, List<Integer> storeIds, Integer limit,
+                           String orderType) {
         CallerContext caller = CallerContextHolder.current();
         ReportType type = ReportType.from(reportType);
         LocalDateTime startTime = parseStart(start);
@@ -66,7 +67,8 @@ public class OrderApplicationService implements OrderUseCase {
         if (startTime.isAfter(endTime)) {
             throw new IllegalArgumentException("start must be before end");
         }
-        return orderPort.report(caller, type, startTime, endTime, storeIds, boundedLimit(limit));
+        return orderPort.report(caller, type, startTime, endTime, storeIds, boundedLimit(limit),
+                orderTypeOrNull(orderType));
     }
 
     @Override
@@ -81,23 +83,24 @@ public class OrderApplicationService implements OrderUseCase {
     }
 
     @Override
-    public JsonNode bestSellers(String start, String end, List<Integer> storeIds, Integer limit) {
-        return cappedReport(ReportType.TOP_PRODUCTS, start, end, storeIds, limit);
+    public JsonNode bestSellers(String start, String end, List<Integer> storeIds, Integer limit,
+                                String orderType) {
+        return cappedReport(ReportType.TOP_PRODUCTS, start, end, storeIds, limit, orderType);
     }
 
     @Override
-    public JsonNode salesTotals(String start, String end, List<Integer> storeIds) {
-        return cappedReport(ReportType.SALES, start, end, storeIds, null);
+    public JsonNode salesTotals(String start, String end, List<Integer> storeIds, String orderType) {
+        return cappedReport(ReportType.SALES, start, end, storeIds, null, orderType);
     }
 
     @Override
-    public JsonNode dailySales(String start, String end, List<Integer> storeIds) {
-        return cappedReport(ReportType.DAILY, start, end, storeIds, null);
+    public JsonNode dailySales(String start, String end, List<Integer> storeIds, String orderType) {
+        return cappedReport(ReportType.DAILY, start, end, storeIds, null, orderType);
     }
 
     @Override
-    public JsonNode settlement(String start, String end, List<Integer> storeIds) {
-        return cappedReport(ReportType.SETTLEMENT, start, end, storeIds, null);
+    public JsonNode settlement(String start, String end, List<Integer> storeIds, String orderType) {
+        return cappedReport(ReportType.SETTLEMENT, start, end, storeIds, null, orderType);
     }
 
     @Override
@@ -117,13 +120,14 @@ public class OrderApplicationService implements OrderUseCase {
     }
 
     private JsonNode cappedReport(ReportType type, String start, String end,
-                                  List<Integer> storeIds, Integer limit) {
+                                  List<Integer> storeIds, Integer limit, String orderType) {
         CallerContext caller = CallerContextHolder.current();
         LocalDateTime startTime = parseStart(start);
         LocalDateTime endTime = parseEnd(end);
         validateRange(startTime, endTime);
         JsonNode result = orderPort.report(caller, type, startTime, endTime,
-                ResultCaps.capStoreIds(storeIds), ResultCaps.boundedLimit(limit));
+                ResultCaps.capStoreIds(storeIds), ResultCaps.boundedLimit(limit),
+                orderTypeOrNull(orderType));
         return ResultCaps.capArray(result);
     }
 
@@ -144,6 +148,13 @@ public class OrderApplicationService implements OrderUseCase {
             return DEFAULT_LIMIT;
         }
         return Math.min(limit, MAX_LIMIT);
+    }
+
+    private String orderTypeOrNull(String orderType) {
+        if (orderType == null || orderType.isBlank()) {
+            return null;
+        }
+        return orderType.trim();
     }
 
     private void requireOrderLines(CreateOrderCommand command) {

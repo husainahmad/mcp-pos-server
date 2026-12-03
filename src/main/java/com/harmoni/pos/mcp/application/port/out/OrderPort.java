@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface OrderPort {
 
-    JsonNode listOrders(CallerContext caller, int limit, Integer beforeId);
+    JsonNode listOrders(CallerContext caller, int limit, Integer beforeId, String orderType);
 
     JsonNode calculateOrder(CallerContext caller, CreateOrderCommand command);
 
@@ -20,7 +20,7 @@ public interface OrderPort {
     JsonNode payOrder(CallerContext caller, PayOrderCommand command);
 
     JsonNode report(CallerContext caller, ReportType type, LocalDateTime start, LocalDateTime end,
-                    List<Integer> storeIds, int limit);
+                    List<Integer> storeIds, int limit, String orderType);
 
     JsonNode getCustomerOrders(CallerContext caller, long customerId, LocalDateTime from, LocalDateTime to);
 

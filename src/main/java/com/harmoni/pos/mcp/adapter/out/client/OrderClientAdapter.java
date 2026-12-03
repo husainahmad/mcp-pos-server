@@ -26,11 +26,14 @@ public class OrderClientAdapter implements OrderPort {
     private final JsonRestClient http;
 
     @Override
-    public JsonNode listOrders(CallerContext caller, int limit, Integer beforeId) {
+    public JsonNode listOrders(CallerContext caller, int limit, Integer beforeId, String orderType) {
         Map<String, Object> query = new LinkedHashMap<>();
         query.put("limit", limit);
         if (beforeId != null) {
             query.put("beforeId", beforeId);
+        }
+        if (orderType != null && !orderType.isBlank()) {
+            query.put("orderType", orderType);
         }
         return JsonData.unwrap(http.get(orderRestClient, "/api/v1/order/page", caller, query));
     }
@@ -57,12 +60,15 @@ public class OrderClientAdapter implements OrderPort {
 
     @Override
     public JsonNode report(CallerContext caller, ReportType type, LocalDateTime start, LocalDateTime end,
-                           List<Integer> storeIds, int limit) {
+                           List<Integer> storeIds, int limit, String orderType) {
         Map<String, Object> query = new LinkedHashMap<>();
         query.put("start", start.toString());
         query.put("end", end.toString());
         if (storeIds != null && !storeIds.isEmpty()) {
             query.put("storeIds", storeIds);
+        }
+        if (orderType != null && !orderType.isBlank()) {
+            query.put("orderType", orderType);
         }
         if (type == ReportType.TOP_PRODUCTS) {
             query.put("limit", limit);

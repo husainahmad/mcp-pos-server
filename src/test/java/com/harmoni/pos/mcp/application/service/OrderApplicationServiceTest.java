@@ -54,11 +54,21 @@ class OrderApplicationServiceTest {
 
     @Test
     void listOrdersClampsLimit() {
-        when(orderPort.listOrders(any(), eq(200), isNull())).thenReturn(MAPPER.createObjectNode());
+        when(orderPort.listOrders(any(), eq(200), isNull(), isNull())).thenReturn(MAPPER.createObjectNode());
 
-        service.listOrders(999, null);
+        service.listOrders(999, null, null);
 
-        verify(orderPort).listOrders(any(), eq(200), isNull());
+        verify(orderPort).listOrders(any(), eq(200), isNull(), isNull());
+    }
+
+    @Test
+    void listOrdersPassesOrderType() {
+        when(orderPort.listOrders(any(), eq(50), isNull(), eq("TAKEAWAY")))
+                .thenReturn(MAPPER.createObjectNode());
+
+        service.listOrders(null, null, " TAKEAWAY ");
+
+        verify(orderPort).listOrders(any(), eq(50), isNull(), eq("TAKEAWAY"));
     }
 
     @Test
@@ -92,17 +102,28 @@ class OrderApplicationServiceTest {
 
     @Test
     void reportTreatsDateOnlyEndAsEndOfDay() {
-        when(orderPort.report(any(), eq(ReportType.DAILY), any(), any(), isNull(), eq(50)))
+        when(orderPort.report(any(), eq(ReportType.DAILY), any(), any(), isNull(), eq(50), isNull()))
                 .thenReturn(MAPPER.createObjectNode());
 
-        service.report("daily", "2026-11-22", "2026-11-22", null, null);
+        service.report("daily", "2026-11-22", "2026-11-22", null, null, null);
 
         ArgumentCaptor<LocalDateTime> start = ArgumentCaptor.forClass(LocalDateTime.class);
         ArgumentCaptor<LocalDateTime> end = ArgumentCaptor.forClass(LocalDateTime.class);
         verify(orderPort).report(any(), eq(ReportType.DAILY), start.capture(), end.capture(),
-                isNull(), eq(50));
+                isNull(), eq(50), isNull());
         assertThat(start.getValue()).isEqualTo(LocalDateTime.of(2026, 11, 22, 0, 0));
         assertThat(end.getValue()).isEqualTo(LocalDateTime.of(2026, 11, 22, 23, 59, 59));
+    }
+
+    @Test
+    void reportPassesOrderType() {
+        when(orderPort.report(any(), eq(ReportType.SETTLEMENT), any(), any(), isNull(), eq(50), eq("DINE_IN")))
+                .thenReturn(MAPPER.createObjectNode());
+
+        service.report("settlement", "2026-11-22", "2026-11-22", null, null, "DINE_IN");
+
+        verify(orderPort).report(any(), eq(ReportType.SETTLEMENT), any(), any(),
+                isNull(), eq(50), eq("DINE_IN"));
     }
 
     @Test
@@ -130,26 +151,26 @@ class OrderApplicationServiceTest {
     @Test
     void bestSellersCapsLimitStoreIdsAndResults() throws Exception {
         when(orderPort.report(any(), eq(ReportType.TOP_PRODUCTS), any(), any(),
-                eq(List.of(1, 2, 3, 4, 5)), eq(30))).thenReturn(MAPPER.readTree(ids(35)));
+                eq(List.of(1, 2, 3, 4, 5)), eq(30), isNull())).thenReturn(MAPPER.readTree(ids(35)));
 
         JsonNode result = service.bestSellers("2026-11-22", "2026-11-23",
-                List.of(1, 2, 3, 4, 5, 6), 999);
+                List.of(1, 2, 3, 4, 5, 6), 999, null);
 
         assertThat(result).hasSize(30);
         verify(orderPort).report(any(), eq(ReportType.TOP_PRODUCTS), any(), any(),
-                eq(List.of(1, 2, 3, 4, 5)), eq(30));
+                eq(List.of(1, 2, 3, 4, 5)), eq(30), isNull());
     }
 
     @Test
     void salesTotalsCapsStoreIdsAndResults() throws Exception {
         when(orderPort.report(any(), eq(ReportType.SALES), any(), any(),
-                eq(List.of(2)), eq(20))).thenReturn(MAPPER.readTree(ids(35)));
+                eq(List.of(2)), eq(20), isNull())).thenReturn(MAPPER.readTree(ids(35)));
 
-        JsonNode result = service.salesTotals("2026-11-22", "2026-11-23", List.of(2, 2));
+        JsonNode result = service.salesTotals("2026-11-22", "2026-11-23", List.of(2, 2), null);
 
         assertThat(result).hasSize(30);
         verify(orderPort).report(any(), eq(ReportType.SALES), any(), any(),
-                eq(List.of(2)), eq(20));
+                eq(List.of(2)), eq(20), isNull());
     }
 
     @Test

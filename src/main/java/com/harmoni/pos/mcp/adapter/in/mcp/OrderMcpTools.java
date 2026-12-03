@@ -22,8 +22,10 @@ public class OrderMcpTools {
             """)
     public String listOrders(
             @McpToolParam(description = "Maximum orders to return, 1-200. Defaults to 50.") Integer limit,
-            @McpToolParam(description = "Cursor: return orders older than this order id. Omit for the first page.") Integer beforeId) {
-        return ToolExecutor.call(() -> orders.listOrders(limit, beforeId));
+            @McpToolParam(description = "Cursor: return orders older than this order id. Omit for the first page.") Integer beforeId,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.listOrders(limit, beforeId, orderType));
     }
 
     @McpTool(name = "pos_calculate_order", description = """
@@ -87,8 +89,10 @@ public class OrderMcpTools {
             @McpToolParam(description = "Start date-time in ISO format.") String start,
             @McpToolParam(description = "End date-time in ISO format.") String end,
             @McpToolParam(description = "Optional store ids. Omit for the caller's store.") List<Integer> storeIds,
-            @McpToolParam(description = "Result limit for top-products, 1-200.") Integer limit) {
-        return ToolExecutor.call(() -> orders.report(reportType, start, end, storeIds, limit));
+            @McpToolParam(description = "Result limit for top-products, 1-200.") Integer limit,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.report(reportType, start, end, storeIds, limit, orderType));
     }
 
     @McpTool(name = "pos_get_customer_orders", description = """
@@ -109,8 +113,10 @@ public class OrderMcpTools {
             @McpToolParam(description = "Start date or ISO date-time.") String start,
             @McpToolParam(description = "End date or ISO date-time.") String end,
             @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds,
-            @McpToolParam(description = "Maximum products, capped at 30. Defaults to 20.") Integer limit) {
-        return ToolExecutor.call(() -> orders.bestSellers(start, end, storeIds, limit));
+            @McpToolParam(description = "Maximum products, capped at 30. Defaults to 20.") Integer limit,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.bestSellers(start, end, storeIds, limit, orderType));
     }
 
     @McpTool(name = "pos_get_sales_totals", description = """
@@ -119,8 +125,10 @@ public class OrderMcpTools {
     public String getSalesTotals(
             @McpToolParam(description = "Start date or ISO date-time.") String start,
             @McpToolParam(description = "End date or ISO date-time.") String end,
-            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds) {
-        return ToolExecutor.call(() -> orders.salesTotals(start, end, storeIds));
+            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.salesTotals(start, end, storeIds, orderType));
     }
 
     @McpTool(name = "pos_get_daily_sales", description = """
@@ -129,8 +137,10 @@ public class OrderMcpTools {
     public String getDailySales(
             @McpToolParam(description = "Start date or ISO date-time.") String start,
             @McpToolParam(description = "End date or ISO date-time.") String end,
-            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds) {
-        return ToolExecutor.call(() -> orders.dailySales(start, end, storeIds));
+            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.dailySales(start, end, storeIds, orderType));
     }
 
     @McpTool(name = "pos_get_settlement", description = """
@@ -139,8 +149,10 @@ public class OrderMcpTools {
     public String getSettlement(
             @McpToolParam(description = "Start date or ISO date-time.") String start,
             @McpToolParam(description = "End date or ISO date-time.") String end,
-            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds) {
-        return ToolExecutor.call(() -> orders.settlement(start, end, storeIds));
+            @McpToolParam(description = "Optional store ids, at most 5 are inspected.") List<Integer> storeIds,
+            @McpToolParam(description = "Optional order-type code: DINE_IN, TAKEAWAY or DELIVERY. Omit for all channels.",
+                    required = false) String orderType) {
+        return ToolExecutor.call(() -> orders.settlement(start, end, storeIds, orderType));
     }
 
     @McpTool(name = "pos_get_order", description = """
